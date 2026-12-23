@@ -1,0 +1,6 @@
+{
+  "name": "Adda",
+  "description": "আড্ডা — ইমেইল ও গুগল লগইনসহ বাংলা সোশ্যাল মিডিয়া কমিউনিটি, যেখানে সবাই অ্যাকাউন্ট খুলে পোস্ট, ছবি, লাইক ও মন্তব্য শেয়ার করতে পারবেন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

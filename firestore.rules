@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// Cloud Firestore Security Rules for project: arif-66735
+// Firebase Console -> Firestore Database -> Rules এ কপি-পেস্ট করে Publish করুন।
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // পাবলিক ইউজার প্রোফাইল (ইমেইল সংরক্ষিত নয়)
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60
+        && (!('bio' in request.resource.data)
+          || (request.resource.data.bio is string && request.resource.data.bio.size() <= 200))
+        && (!('photoURL' in request.resource.data)
+          || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 1000));
+      allow delete: if false;
+    }
+
+    // পোস্টসমূহ
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1500
+        && (request.resource.data.text.size() > 0
+          || (request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() > 0))
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0;
+      allow update: if request.auth != null && (
+        (resource.data.authorId == request.auth.uid
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 1500)
+        || request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['likeCount', 'commentCount'])
+      );
+      allow delete: if request.auth != null
+        && resource.data.authorId == request.auth.uid;
+
+      // লাইক
+      match /likes/{userId} {
+        allow read: if true;
+        allow create, delete: if request.auth != null
+          && request.auth.uid == userId;
+        allow update: if false;
+      }
+
+      // মন্তব্য
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 600;
+        allow delete: if request.auth != null
+          && (resource.data.authorId == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid);
+        allow update: if false;
+      }
+    }
+  }
+}

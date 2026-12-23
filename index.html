@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>আড্ডা — সোশ্যাল কমিউনিটি</title>
+    <meta
+      name="description"
+      content="আড্ডা — ইমেইল ও গুগল লগইনসহ বাংলা সোশ্যাল মিডিয়া কমিউনিটি, যেখানে সবাই অ্যাকাউন্ট খুলে পোস্ট, ছবি, লাইক ও মন্তব্য শেয়ার করতে পারবেন।"
+    />
+    <meta property="og:title" content="আড্ডা — সোশ্যাল কমিউনিটি" />
+    <meta
+      property="og:description"
+      content="আড্ডা — ইমেইল ও গুগল লগইনসহ বাংলা সোশ্যাল মিডিয়া কমিউনিটি, যেখানে সবাই অ্যাকাউন্ট খুলে পোস্ট, ছবি, লাইক ও মন্তব্য শেয়ার করতে পারবেন।"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">মূল কনটেন্টে যান</a>
+
+    <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#feed" class="brand-wordmark" data-nav="feed">আড্ডা</a>
+
+        <nav class="topbar-nav" aria-label="প্রধান নেভিগেশন">
+          <a href="#feed" class="nav-link active" data-nav="feed">ফিড</a>
+          <a href="#popular" class="nav-link" data-nav="popular">জনপ্রিয়</a>
+          <a href="#members" class="nav-link" data-nav="members">সদস্য</a>
+          <a href="#profile" class="nav-link" data-nav="profile">প্রোফাইল</a>
+        </nav>
+
+        <div class="topbar-action">
+          <button type="button" class="btn btn-primary btn-sm" id="header-primary-btn">
+            লগইন করুন
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Shell -->
+    <div class="app-shell">
+      <!-- Left Sidebar -->
+      <aside class="sidebar sidebar-left" aria-label="কমিউনিটি মেনু">
+        <!-- Auth Mini Card -->
+        <section class="surface-card account-card" id="sidebar-account-card">
+          <div class="account-skeleton">
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line w-70"></div>
+              <div class="skeleton-line w-45"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="surface-card sidebar-section">
+          <h2 class="section-label">বিষয় অনুযায়ী দেখুন</h2>
+          <div class="category-list" id="sidebar-categories" role="group" aria-label="পোস্টের বিষয়">
+            <button type="button" class="category-item active" data-category="all">
+              <span>সব পোস্ট</span>
+              <span class="category-count tabular-nums" data-cat-count="all">0</span>
+            </button>
+            <button type="button" class="category-item" data-category="সাধারণ">
+              <span>সাধারণ</span>
+              <span class="category-count tabular-nums" data-cat-count="সাধারণ">0</span>
+            </button>
+            <button type="button" class="category-item" data-category="ছবি">
+              <span>ছবি</span>
+              <span class="category-count tabular-nums" data-cat-count="ছবি">0</span>
+            </button>
+            <button type="button" class="category-item" data-category="প্রযুক্তি">
+              <span>প্রযুক্তি</span>
+              <span class="category-count tabular-nums" data-cat-count="প্রযুক্তি">0</span>
+            </button>
+            <button type="button" class="category-item" data-category="ভ্রমণ">
+              <span>ভ্রমণ</span>
+              <span class="category-count tabular-nums" data-cat-count="ভ্রমণ">0</span>
+            </button>
+            <button type="button" class="category-item" data-category="মতামত">
+              <span>মতামত</span>
+              <span class="category-count tabular-nums" data-cat-count="মতামত">0</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Personal Utilities -->
+        <section class="surface-card sidebar-section sidebar-utilities">
+          <button type="button" class="utility-btn" id="btn-view-saved" data-nav="saved">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>সংরক্ষিত পোস্ট</span>
+            <span class="utility-meta tabular-nums" id="saved-count-badge">0</span>
+          </button>
+
+          <button type="button" class="utility-btn" id="btn-theme-toggle" aria-pressed="false">
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span id="theme-toggle-label">ডার্ক মোড</span>
+          </button>
+
+          <button type="button" class="utility-btn hidden" id="btn-sidebar-logout">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>লগআউট</span>
+          </button>
+        </section>
+      </aside>
+
+      <!-- Main Feed / Content Column -->
+      <main class="main-column" id="main-content">
+        <!-- Global inline error/setup banner (shown only on real Firebase errors) -->
+        <div class="notice-banner hidden" id="firebase-notice" role="alert">
+          <div class="notice-content">
+            <strong id="firebase-notice-title">কানেকশন বার্তা</strong>
+            <p id="firebase-notice-text"></p>
+          </div>
+          <div class="notice-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-notice-guide">সেটআপ ও রুলস দেখুন</button>
+            <button type="button" class="icon-btn" id="btn-dismiss-notice" aria-label="বার্তা বন্ধ করুন">✕</button>
+          </div>
+        </div>
+
+        <!-- VIEW: Feed & Popular -->
+        <section id="view-feed" class="view-section">
+          <!-- Guest Welcome Hero Banner (hidden when signed in) -->
+          <div class="surface-card welcome-hero hidden" id="guest-welcome-hero">
+            <div class="welcome-copy">
+              <p class="welcome-kicker">বাংলা সোশ্যাল কমিউনিটি</p>
+              <h1 class="welcome-title">নিজের ভাবনা, ছবি ও অভিজ্ঞতা সবার সাথে ভাগ করুন</h1>
+              <p class="welcome-desc">
+                ইমেইল বা গুগল অ্যাকাউন্ট দিয়ে সহজেই যোগ দিন। পোস্ট লিখুন, ছবি আপলোড করুন, লাইক দিন ও আলোচনায় অংশ নিন।
+              </p>
+              <div class="welcome-actions">
+                <button type="button" class="btn btn-primary" id="hero-signup-btn">অ্যাকাউন্ট খুলুন</button>
+                <button type="button" class="btn btn-secondary" id="hero-google-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                  </svg>
+                  <span>গুগল দিয়ে লগইন</span>
+                </button>
+              </div>
+            </div>
+            <div class="welcome-media">
+              <img
+                src="./src/assets/images/community_welcome_banner_1798021566955.jpg"
+                alt="আড্ডা কমিউনিটির বন্ধুরা একসাথে কফি ও গল্পের মুহূর্ত ভাগ করছেন"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+          </div>
+
+          <!-- Post Composer (visible when signed in) -->
+          <div class="surface-card composer-card hidden" id="post-composer-card">
+            <form id="post-form" novalidate>
+              <div class="composer-top">
+                <div class="avatar avatar-md" id="composer-avatar" aria-hidden="true">আ</div>
+                <div class="composer-field-wrap">
+                  <label for="post-text-input" class="sr-only">নতুন পোস্ট লিখুন</label>
+                  <textarea
+                    id="post-text-input"
+                    class="composer-textarea"
+                    rows="3"
+                    maxlength="1500"
+                    placeholder="আজ আপনার মনে কী চলছে?"
+                  ></textarea>
+                </div>
+              </div>
+
+              <!-- Image preview -->
+              <div class="composer-image-preview hidden" id="composer-preview-wrap">
+                <img id="composer-preview-img" src="" alt="আপলোডের জন্য নির্বাচিত ছবি" />
+                <button type="button" class="preview-remove-btn" id="btn-remove-image" aria-label="ছবি সরিয়ে ফেলুন">✕</button>
+              </div>
+
+              <!-- Upload progress -->
+              <div class="upload-progress hidden" id="upload-progress-wrap" aria-live="polite">
+                <div class="upload-progress-track">
+                  <div class="upload-progress-bar" id="upload-progress-bar"></div>
+                </div>
+                <span class="upload-progress-text tabular-nums" id="upload-progress-text">ছবি আপলোড হচ্ছে... 0%</span>
+              </div>
+
+              <div class="composer-footer">
+                <div class="composer-tools">
+                  <label for="post-image-input" class="tool-btn" title="ছবি যুক্ত করুন">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>ছবি</span>
+                  </label>
+                  <input type="file" id="post-image-input" accept="image/*" class="sr-only" />
+
+                  <label for="post-category-select" class="sr-only">পোস্টের বিষয়</label>
+                  <select id="post-category-select" class="composer-select">
+                    <option value="সাধারণ">সাধারণ</option>
+                    <option value="ছবি">ছবি</option>
+                    <option value="প্রযুক্তি">প্রযুক্তি</option>
+                    <option value="ভ্রমণ">ভ্রমণ</option>
+                    <option value="মতামত">মতামত</option>
+                  </select>
+                </div>
+
+                <div class="composer-submit-group">
+                  <span class="char-counter tabular-nums" id="post-char-counter">0/1500</span>
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn-publish-post">পোস্ট করুন</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Feed Search & Sort Toolbar -->
+          <div class="feed-toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="feed-search-input" class="sr-only">পোস্ট বা লেখক খুঁজুন</label>
+              <input
+                type="search"
+                id="feed-search-input"
+                class="search-input"
+                placeholder="পোস্ট বা লেখকের নাম খুঁজুন..."
+              />
+            </div>
+
+            <div class="segmented-control" role="tablist" aria-label="পোস্ট সাজানোর ধরন">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-sort="latest">সর্বশেষ</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-sort="popular">জনপ্রিয়</button>
+            </div>
+          </div>
+
+          <!-- Mobile Category Scroll Bar -->
+          <div class="mobile-categories" id="mobile-categories" role="group" aria-label="বিষয় ফিল্টার">
+            <button type="button" class="seg-chip active" data-category="all">সব</button>
+            <button type="button" class="seg-chip" data-category="সাধারণ">সাধারণ</button>
+            <button type="button" class="seg-chip" data-category="ছবি">ছবি</button>
+            <button type="button" class="seg-chip" data-category="প্রযুক্তি">প্রযুক্তি</button>
+            <button type="button" class="seg-chip" data-category="ভ্রমণ">ভ্রমণ</button>
+            <button type="button" class="seg-chip" data-category="মতামত">মতামত</button>
+          </div>
+
+          <!-- Active filter indicator line -->
+          <div class="active-filter-bar hidden" id="active-filter-bar">
+            <span id="active-filter-text"></span>
+            <button type="button" class="link-btn" id="btn-clear-filter">ফিল্টার সরান</button>
+          </div>
+
+          <!-- Posts Container -->
+          <div class="posts-list" id="posts-list" aria-live="polite">
+            <div class="surface-card post-skeleton">
+              <div class="skeleton-row">
+                <div class="skeleton-circle"></div>
+                <div class="skeleton-lines">
+                  <div class="skeleton-line w-40"></div>
+                  <div class="skeleton-line w-25"></div>
+                </div>
+              </div>
+              <div class="skeleton-line w-90"></div>
+              <div class="skeleton-line w-75"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Members Directory -->
+        <section id="view-members" class="view-section hidden">
+          <div class="section-header-block">
+            <h1 class="page-heading">কমিউনিটির সদস্যবৃন্দ</h1>
+            <p class="page-subheading">যাঁরা আড্ডায় যুক্ত হয়েছেন — যেকোনো প্রোফাইলে ক্লিক করে তাঁর পোস্ট দেখুন।</p>
+          </div>
+          <div class="members-grid" id="members-grid"></div>
+        </section>
+
+        <!-- VIEW: Profile (Own or Member) -->
+        <section id="view-profile" class="view-section hidden">
+          <div id="profile-container"></div>
+        </section>
+
+        <!-- VIEW: Saved Posts -->
+        <section id="view-saved" class="view-section hidden">
+          <div class="section-header-block">
+            <h1 class="page-heading">সংরক্ষিত পোস্ট</h1>
+            <p class="page-subheading">আপনার এই ডিভাইসে সংরক্ষিত প্রিয় পোস্টগুলোর তালিকা।</p>
+          </div>
+          <div class="posts-list" id="saved-posts-list"></div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar sidebar-right" aria-label="সদস্য ও পরিসংখ্যান">
+        <!-- Community Stats -->
+        <section class="surface-card sidebar-section">
+          <h2 class="section-label">কমিউনিটি সংক্ষেপ</h2>
+          <div class="stats-row">
+            <div class="stat-item">
+              <span class="stat-value tabular-nums" id="stat-posts">0</span>
+              <span class="stat-name">পোস্ট</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value tabular-nums" id="stat-members">0</span>
+              <span class="stat-name">সদস্য</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value tabular-nums" id="stat-likes">0</span>
+              <span class="stat-name">লাইক</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Members -->
+        <section class="surface-card sidebar-section">
+          <div class="section-head-row">
+            <h2 class="section-label">নতুন সদস্য</h2>
+            <button type="button" class="link-btn" data-nav="members">সব দেখুন</button>
+          </div>
+          <div class="mini-members-list" id="right-members-list">
+            <p class="muted-small">সদস্য তালিকা লোড হচ্ছে...</p>
+          </div>
+        </section>
+
+        <!-- Site Footer / Owner Setup Link -->
+        <footer class="sidebar-footer">
+          <div class="footer-links">
+            <button type="button" class="link-btn footer-link" id="btn-open-guide">ফায়ারবেস রুলস ও সেটআপ</button>
+          </div>
+          <p class="footer-copy">© 2026 আড্ডা</p>
+        </footer>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+      <button type="button" class="mobile-tab active" data-nav="feed">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path>
+        </svg>
+        <span>ফিড</span>
+      </button>
+      <button type="button" class="mobile-tab" data-nav="popular">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+        </svg>
+        <span>জনপ্রিয়</span>
+      </button>
+      <button type="button" class="mobile-tab mobile-tab-create" id="mobile-create-btn" aria-label="নতুন পোস্ট লিখুন">
+        <span class="mobile-create-circle">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </span>
+      </button>
+      <button type="button" class="mobile-tab" data-nav="members">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>সদস্য</span>
+      </button>
+      <button type="button" class="mobile-tab" data-nav="profile">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>প্রোফাইল</span>
+      </button>
+    </nav>
+
+    <!-- MODAL: Authentication (Login / Sign Up / Reset Password) -->
+    <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2 id="auth-modal-title" class="modal-title">আড্ডায় লগইন করুন</h2>
+          <button type="button" class="icon-btn" data-close-modal="auth-modal" aria-label="বন্ধ করুন">✕</button>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-mode="login">লগইন</button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="signup">অ্যাকাউন্ট খুলুন</button>
+        </div>
+
+        <button type="button" class="btn btn-google btn-block" id="auth-google-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>গুগল অ্যাকাউন্ট দিয়ে চালিয়ে যান</span>
+        </button>
+
+        <div class="auth-divider"><span>অথবা ইমেইল দিয়ে</span></div>
+
+        <form id="auth-form" class="modal-form" novalidate>
+          <div class="form-group hidden" id="auth-name-group">
+            <label for="auth-name">আপনার নাম</label>
+            <input type="text" id="auth-name" class="form-input" maxlength="60" placeholder="যেমন: আরিফুল ইসলাম" autocomplete="name" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">ইমেইল ঠিকানা</label>
+            <input type="email" id="auth-email" class="form-input" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+
+          <div class="form-group" id="auth-password-group">
+            <div class="label-row">
+              <label for="auth-password">পাসওয়ার্ড</label>
+              <button type="button" class="link-btn small" id="auth-forgot-btn">পাসওয়ার্ড ভুলে গেছেন?</button>
+            </div>
+            <input type="password" id="auth-password" class="form-input" minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password" required />
+          </div>
+
+          <p class="form-error hidden" id="auth-error" role="alert"></p>
+          <p class="form-success hidden" id="auth-success" role="status"></p>
+
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">লগইন করুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Edit Post -->
+    <div class="modal-backdrop hidden" id="edit-post-modal" role="dialog" aria-modal="true" aria-labelledby="edit-post-title">
+      <div class="modal-card modal-md">
+        <div class="modal-header">
+          <h2 id="edit-post-title" class="modal-title">পোস্ট সম্পাদনা করুন</h2>
+          <button type="button" class="icon-btn" data-close-modal="edit-post-modal" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <form id="edit-post-form" class="modal-form">
+          <input type="hidden" id="edit-post-id" />
+          <div class="form-group">
+            <label for="edit-post-text">পোস্টের লেখা</label>
+            <textarea id="edit-post-text" class="form-input form-textarea" rows="5" maxlength="1500" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-post-category">বিষয়</label>
+            <select id="edit-post-category" class="form-input">
+              <option value="সাধারণ">সাধারণ</option>
+              <option value="ছবি">ছবি</option>
+              <option value="প্রযুক্তি">প্রযুক্তি</option>
+              <option value="ভ্রমণ">ভ্রমণ</option>
+              <option value="মতামত">মতামত</option>
+            </select>
+          </div>
+          <p class="form-error hidden" id="edit-post-error" role="alert"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="edit-post-modal">বাতিল</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-post-edit">সংরক্ষণ করুন</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Edit Profile -->
+    <div class="modal-backdrop hidden" id="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+      <div class="modal-card modal-md">
+        <div class="modal-header">
+          <h2 id="edit-profile-title" class="modal-title">প্রোফাইল আপডেট করুন</h2>
+          <button type="button" class="icon-btn" data-close-modal="edit-profile-modal" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <form id="edit-profile-form" class="modal-form">
+          <div class="profile-avatar-editor">
+            <div class="avatar avatar-xl" id="edit-avatar-preview">আ</div>
+            <div>
+              <label for="edit-avatar-input" class="btn btn-secondary btn-sm">নতুন প্রোফাইল ছবি</label>
+              <input type="file" id="edit-avatar-input" accept="image/*" class="sr-only" />
+              <p class="muted-small">সর্বোচ্চ ৫ মেগাবাইট (JPG, PNG, WebP)</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-profile-name">নাম</label>
+            <input type="text" id="edit-profile-name" class="form-input" maxlength="60" required />
+          </div>
+
+          <div class="form-group">
+            <label for="edit-profile-bio">পরিচিতি (Bio)</label>
+            <textarea id="edit-profile-bio" class="form-input form-textarea" rows="3" maxlength="200" placeholder="নিজের সম্পর্কে সংক্ষেপে কিছু লিখুন..."></textarea>
+          </div>
+
+          <p class="form-error hidden" id="edit-profile-error" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="edit-profile-modal">বাতিল</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-profile">পরিবর্তন সংরক্ষণ করুন</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Confirm Delete -->
+    <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2 id="confirm-modal-title" class="modal-title">নিশ্চিত করুন</h2>
+          <button type="button" class="icon-btn" data-close-modal="confirm-modal" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <p id="confirm-modal-message" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">বাতিল</button>
+          <button type="button" class="btn btn-danger" id="confirm-modal-action">মুছে ফেলুন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Image Lightbox -->
+    <div class="modal-backdrop lightbox-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="ছবির বড় দৃশ্য">
+      <button type="button" class="lightbox-close" data-close-modal="lightbox-modal" aria-label="ছবি বন্ধ করুন">✕</button>
+      <img id="lightbox-img" src="" alt="পোস্টের বড় ছবি" />
+    </div>
+
+    <!-- MODAL: Firebase Rules & GitHub Setup Guide -->
+    <div class="modal-backdrop hidden" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <h2 id="guide-modal-title" class="modal-title">ফায়ারবেস রুলস ও গিটহাব সেটআপ</h2>
+          <button type="button" class="icon-btn" data-close-modal="guide-modal" aria-label="বন্ধ করুন">✕</button>
+        </div>
+
+        <div class="guide-body">
+          <p class="guide-intro">
+            Firebase Console (<code>arif-66735</code>)-এ নিচের ধাপগুলো সম্পন্ন করলে ইমেইল ও গুগল লগইন, পোস্ট, মন্তব্য এবং ছবি আপলোড সম্পূর্ণভাবে কাজ করবে।
+          </p>
+
+          <ol class="guide-steps">
+            <li><strong>Authentication → Sign-in method:</strong> Email/Password এবং Google উভয়ই Enable করুন।</li>
+            <li><strong>Authentication → Settings → Authorized domains:</strong> আপনার GitHub Pages ডোমেইন (যেমন <code>username.github.io</code>) যোগ করুন।</li>
+            <li><strong>Firestore Database:</strong> Database তৈরি করে নিচের Firestore Rules পেস্ট করুন।</li>
+            <li><strong>Storage:</strong> Firebase Storage চালু করে নিচের Storage Rules পেস্ট করুন।</li>
+          </ol>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Firebase Storage Rules (storage.rules)</span>
+              <button type="button" class="btn btn-secondary btn-xs" data-copy-target="storage-rules-code">কপি করুন</button>
+            </div>
+            <pre id="storage-rules-code"><code>rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // পোস্টের ছবি: সবাই দেখতে পারবে, কেবল লগইন করা মালিক আপলোড/মুছতে পারবে (সর্বোচ্চ ৫MB)
+    match /posts/{userId}/{fileName} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size &lt; 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    // প্রোফাইল ছবি: সবাই দেখতে পারবে, কেবল মালিক পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫MB)
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size &lt; 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    // বাকি সব পথ বন্ধ
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Firestore Database Rules (firestore.rules)</span>
+              <button type="button" class="btn btn-secondary btn-xs" data-copy-target="firestore-rules-code">কপি করুন</button>
+            </div>
+            <pre id="firestore-rules-code"><code>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() &lt;= 60;
+      allow delete: if false;
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() &lt;= 1500
+        && (request.resource.data.text.size() > 0 || request.resource.data.imageUrl is string);
+      allow update: if request.auth != null && (
+        (resource.data.authorId == request.auth.uid
+          && request.resource.data.authorId == resource.data.authorId)
+        || request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['likeCount', 'commentCount'])
+      );
+      allow delete: if request.auth != null
+        && resource.data.authorId == request.auth.uid;
+
+      match /likes/{userId} {
+        allow read: if true;
+        allow create, delete: if request.auth != null
+          && request.auth.uid == userId;
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() &lt;= 600;
+        allow delete: if request.auth != null
+          && (resource.data.authorId == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid);
+        allow update: if false;
+      }
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Pure ES Module App Script (Zero-Build Ready for GitHub Pages) -->
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
