@@ -70,6 +70,18 @@ const CATEGORIES = ["সাধারণ", "ছবি", "প্রযুক্ত
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const SAVED_STORAGE_KEY = "adda_saved_posts_v1";
 const THEME_STORAGE_KEY = "adda_theme_v1";
+const ADMIN_EMAILS = ["arifulislampro99@gmail.com"];
+const DEFAULT_BANNER_URL = "./src/assets/images/community_welcome_banner_1798021566955.jpg";
+
+const DEFAULT_SITE_SETTINGS = {
+  siteName: "আড্ডা",
+  logoUrl: "",
+  heroKicker: "বাংলা সোশ্যাল কমিউনিটি",
+  heroTitle: "নিজের ভাবনা, ছবি ও অভিজ্ঞতা সবার সাথে ভাগ করুন",
+  heroDesc:
+    "ইমেইল বা গুগল অ্যাকাউন্ট দিয়ে সহজেই যোগ দিন। পোস্ট লিখুন, ছবি আপলোড করুন, লাইক দিন ও আলোচনায় অংশ নিন।",
+  heroBannerUrl: DEFAULT_BANNER_URL,
+};
 
 const state = {
   user: null,
@@ -86,6 +98,15 @@ const state = {
   postsError: null,
   members: [],
   membersMap: new Map(),
+  privateUsersMap: new Map(),
+  siteSettings: { ...DEFAULT_SITE_SETTINGS },
+  adminTab: "settings",
+  adminUserSearch: "",
+  adminPostSearch: "",
+  selectedLogoFile: null,
+  selectedBannerFile: null,
+  pendingLogoRemoval: false,
+  pendingBannerReset: false,
   likedPostIds: new Set(),
   savedPostIds: new Set(loadSavedPosts()),
   openComments: new Set(),
@@ -95,14 +116,20 @@ const state = {
   isUploading: false,
   confirmAction: null,
   unsubscribePosts: null,
+  unsubscribeSettings: null,
 };
 
 /* =========================================================
    DOM References
    ========================================================= */
 const el = {
+  brandLogoImg: document.getElementById("brand-logo-img"),
+  brandNameText: document.getElementById("brand-name-text"),
+  footerSiteName: document.getElementById("footer-site-name"),
+
   headerPrimaryBtn: document.getElementById("header-primary-btn"),
   sidebarAccountCard: document.getElementById("sidebar-account-card"),
+  btnViewAdmin: document.getElementById("btn-view-admin"),
   btnSidebarLogout: document.getElementById("btn-sidebar-logout"),
   btnThemeToggle: document.getElementById("btn-theme-toggle"),
   themeToggleLabel: document.getElementById("theme-toggle-label"),
@@ -113,6 +140,7 @@ const el = {
   firebaseNotice: document.getElementById("firebase-notice"),
   firebaseNoticeTitle: document.getElementById("firebase-notice-title"),
   firebaseNoticeText: document.getElementById("firebase-notice-text"),
+  btnRetryConnection: document.getElementById("btn-retry-connection"),
   btnNoticeGuide: document.getElementById("btn-notice-guide"),
   btnDismissNotice: document.getElementById("btn-dismiss-notice"),
 
@@ -120,10 +148,45 @@ const el = {
   viewMembers: document.getElementById("view-members"),
   viewProfile: document.getElementById("view-profile"),
   viewSaved: document.getElementById("view-saved"),
+  viewAdmin: document.getElementById("view-admin"),
 
   guestWelcomeHero: document.getElementById("guest-welcome-hero"),
+  heroKicker: document.getElementById("hero-kicker"),
+  heroTitle: document.getElementById("hero-title"),
+  heroDesc: document.getElementById("hero-desc"),
+  heroBannerImg: document.getElementById("hero-banner-img"),
   heroSignupBtn: document.getElementById("hero-signup-btn"),
   heroGoogleBtn: document.getElementById("hero-google-btn"),
+
+  btnAdminRefresh: document.getElementById("btn-admin-refresh"),
+  btnAdminLogin: document.getElementById("btn-admin-login"),
+  adminAccessDenied: document.getElementById("admin-access-denied"),
+  adminContentWrap: document.getElementById("admin-content-wrap"),
+  adminKpiUsers: document.getElementById("admin-kpi-users"),
+  adminKpiPosts: document.getElementById("admin-kpi-posts"),
+  adminKpiLikes: document.getElementById("admin-kpi-likes"),
+  adminKpiBlocked: document.getElementById("admin-kpi-blocked"),
+  adminTabSettings: document.getElementById("admin-tab-settings"),
+  adminTabUsers: document.getElementById("admin-tab-users"),
+  adminTabPosts: document.getElementById("admin-tab-posts"),
+  adminSettingsForm: document.getElementById("admin-settings-form"),
+  adminSiteName: document.getElementById("admin-site-name"),
+  adminHeroKicker: document.getElementById("admin-hero-kicker"),
+  adminLogoPlaceholder: document.getElementById("admin-logo-placeholder"),
+  adminLogoPreviewImg: document.getElementById("admin-logo-preview-img"),
+  adminLogoInput: document.getElementById("admin-logo-input"),
+  btnAdminRemoveLogo: document.getElementById("btn-admin-remove-logo"),
+  adminHeroTitle: document.getElementById("admin-hero-title"),
+  adminHeroDesc: document.getElementById("admin-hero-desc"),
+  adminBannerPreviewImg: document.getElementById("admin-banner-preview-img"),
+  adminBannerInput: document.getElementById("admin-banner-input"),
+  btnAdminResetBanner: document.getElementById("btn-admin-reset-banner"),
+  adminSettingsError: document.getElementById("admin-settings-error"),
+  btnAdminSaveSettings: document.getElementById("btn-admin-save-settings"),
+  adminUserSearch: document.getElementById("admin-user-search"),
+  adminUsersTbody: document.getElementById("admin-users-tbody"),
+  adminPostSearch: document.getElementById("admin-post-search"),
+  adminPostsTbody: document.getElementById("admin-posts-tbody"),
 
   postComposerCard: document.getElementById("post-composer-card"),
   postForm: document.getElementById("post-form"),
@@ -218,6 +281,37 @@ function isSafeUrl(url) {
   } catch {
     return false;
   }
+}
+
+function isAdminUser(user = state.user) {
+  if (!user || !user.email) return false;
+  return ADMIN_EMAILS.includes(user.email.toLowerCase());
+}
+
+function applySiteSettings(settings = state.siteSettings) {
+  const merged = { ...DEFAULT_SITE_SETTINGS, ...(settings || {}) };
+  state.siteSettings = merged;
+
+  const siteName = (merged.siteName || DEFAULT_SITE_SETTINGS.siteName).trim();
+  el.brandNameText.textContent = siteName;
+  el.footerSiteName.textContent = siteName;
+  document.title = `${siteName} — সোশ্যাল কমিউনিটি`;
+
+  if (isSafeUrl(merged.logoUrl)) {
+    el.brandLogoImg.src = merged.logoUrl;
+    el.brandLogoImg.alt = `${siteName} লোগো`;
+    el.brandLogoImg.classList.remove("hidden");
+  } else {
+    el.brandLogoImg.src = "";
+    el.brandLogoImg.classList.add("hidden");
+  }
+
+  el.heroKicker.textContent = merged.heroKicker || DEFAULT_SITE_SETTINGS.heroKicker;
+  el.heroTitle.textContent = merged.heroTitle || DEFAULT_SITE_SETTINGS.heroTitle;
+  el.heroDesc.textContent = merged.heroDesc || DEFAULT_SITE_SETTINGS.heroDesc;
+  el.heroBannerImg.src = isSafeUrl(merged.heroBannerUrl)
+    ? merged.heroBannerUrl
+    : DEFAULT_BANNER_URL;
 }
 
 function getInitials(name) {
@@ -470,6 +564,7 @@ async function syncUserProfile(user, explicitName = null) {
         displayName,
         bio: "",
         photoURL,
+        status: "active",
         createdAt: serverTimestamp(),
       };
       await setDoc(userRef, profile);
@@ -491,8 +586,23 @@ async function syncUserProfile(user, explicitName = null) {
         displayName: updates.displayName || existing.displayName || displayName,
         bio: existing.bio || "",
         photoURL: updates.photoURL || existing.photoURL || photoURL,
+        status: existing.status || "active",
         createdAt: existing.createdAt,
       };
+    }
+
+    // Store private email separately so only owner & admin can read it
+    if (user.email) {
+      setDoc(
+        doc(db, "users_private", user.uid),
+        {
+          uid: user.uid,
+          email: user.email,
+          displayName: state.userProfile.displayName,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ).catch(() => {});
     }
 
     state.membersMap.set(user.uid, state.userProfile);
@@ -501,11 +611,10 @@ async function syncUserProfile(user, explicitName = null) {
     }
     return state.userProfile;
   } catch (error) {
-    console.warn("Profile sync error:", error);
     if (error?.code === "permission-denied") {
       showFirebaseNotice(
-        "Firestore রুলস সেটআপ প্রয়োজন",
-        "প্রোফাইল সংরক্ষণের জন্য Firebase Console-এ firestore.rules আপডেট করুন।"
+        "Firestore রুলস Publish করা প্রয়োজন",
+        "প্রোফাইল ও পোস্ট সংরক্ষণের জন্য 'সেটআপ ও রুলস' থেকে নতুন firestore.rules কপি করে Firebase Console (arif-66735)-এ Publish করুন।"
       );
     }
     return {
@@ -513,13 +622,14 @@ async function syncUserProfile(user, explicitName = null) {
       displayName: explicitName || user.displayName || user.email?.split("@")[0] || "সদস্য",
       bio: "",
       photoURL: user.photoURL || "",
+      status: "active",
     };
   }
 }
 
 async function fetchMembers() {
   try {
-    const q = query(collection(db, "users"), limit(50));
+    const q = query(collection(db, "users"), limit(100));
     const snap = await getDocs(q);
     state.members = snap.docs
       .map((d) => ({ uid: d.id, ...d.data() }))
@@ -534,10 +644,53 @@ async function fetchMembers() {
     renderStats();
     if (state.view === "members") renderMembersView();
     if (state.view === "profile") renderProfileView();
+    if (state.view === "admin") renderAdminView();
   } catch (error) {
-    console.warn("Members fetch error:", error);
     el.rightMembersList.innerHTML = `<p class="muted-small">সদস্য তালিকা লোড করা যায়নি।</p>`;
+    if (error?.code === "permission-denied" && state.postsLoaded && !state.postsError) {
+      showFirebaseNotice(
+        "Firestore রুলস Publish করা প্রয়োজন",
+        "সদস্য তালিকা দেখতে 'সেটআপ ও রুলস' থেকে firestore.rules কপি করে Firebase Console-এ Publish করুন।"
+      );
+    }
   }
+}
+
+async function fetchPrivateUsersForAdmin() {
+  if (!isAdminUser()) return;
+  try {
+    const snap = await getDocs(query(collection(db, "users_private"), limit(200)));
+    state.privateUsersMap.clear();
+    snap.docs.forEach((d) => {
+      state.privateUsersMap.set(d.id, d.data());
+    });
+    if (state.view === "admin") renderAdminUsersTable();
+  } catch {
+    // Rules may not yet allow reading users_private; UI gracefully falls back.
+  }
+}
+
+function subscribeToSiteSettings() {
+  if (state.unsubscribeSettings) {
+    state.unsubscribeSettings();
+    state.unsubscribeSettings = null;
+  }
+
+  state.unsubscribeSettings = onSnapshot(
+    doc(db, "settings", "site"),
+    (snap) => {
+      if (snap.exists()) {
+        applySiteSettings(snap.data());
+      } else {
+        applySiteSettings(DEFAULT_SITE_SETTINGS);
+      }
+      if (state.view === "admin") syncAdminSettingsForm();
+    },
+    () => {
+      // Silently keep defaults if rules aren't published yet
+      applySiteSettings(DEFAULT_SITE_SETTINGS);
+    }
+  );
 }
 
 async function hydrateLikedPostsForUser(uid) {
@@ -571,7 +724,7 @@ function subscribeToPosts() {
   const q = query(
     collection(db, "posts"),
     orderBy("createdAt", "desc"),
-    limit(40)
+    limit(50)
   );
 
   state.unsubscribePosts = onSnapshot(
@@ -583,7 +736,6 @@ function subscribeToPosts() {
       hideFirebaseNotice();
 
       if (state.user) {
-        // Hydrate like status for newly loaded posts only
         snapshot.docChanges().forEach((change) => {
           if (change.type === "added") {
             const postId = change.doc.id;
@@ -604,15 +756,23 @@ function subscribeToPosts() {
       renderFeed();
       if (state.view === "saved") renderSavedView();
       if (state.view === "profile") renderProfileView();
+      if (state.view === "admin") renderAdminView();
     },
     (error) => {
-      console.error("Posts listener error:", error);
+      // Handle permission-denied gracefully without throwing noisy console errors
       state.postsLoaded = true;
       state.postsError = error;
-      showFirebaseNotice(
-        "ডাটাবেস কানেকশন সম্পূর্ণ হয়নি",
-        getFriendlyFirebaseError(error)
-      );
+      if (error?.code === "permission-denied") {
+        showFirebaseNotice(
+          "Firestore রুলস Publish করা বাকি আছে",
+          "ডাটাবেস পড়ার অনুমতি নেই। 'সেটআপ ও রুলস' থেকে firestore.rules কপি করে Firebase Console (arif-66735)-এ Publish করুন, তারপর 'আবার চেষ্টা করুন' চাপুন।"
+        );
+      } else {
+        showFirebaseNotice(
+          "ডাটাবেস কানেকশন সম্পূর্ণ হয়নি",
+          getFriendlyFirebaseError(error)
+        );
+      }
       renderFeed();
     }
   );
@@ -767,6 +927,10 @@ async function handlePublishPost(event) {
     openAuthModal("login");
     return;
   }
+  if (state.userProfile?.status === "blocked") {
+    showToast("আপনার অ্যাকাউন্টটি অ্যাডমিন কর্তৃক স্থগিত করা হয়েছে। আপনি পোস্ট করতে পারবেন না।", "error");
+    return;
+  }
 
   const text = el.postTextInput.value.trim();
   const category = CATEGORIES.includes(el.postCategorySelect.value)
@@ -879,7 +1043,7 @@ async function handleSavePostEdit(event) {
 }
 
 async function deletePost(post) {
-  if (!state.user || post.authorId !== state.user.uid) return;
+  if (!state.user || (post.authorId !== state.user.uid && !isAdminUser())) return;
   try {
     await deleteDoc(doc(db, "posts", post.id));
     if (post.imagePath) {
@@ -1029,6 +1193,10 @@ function renderCommentsIntoCard(postId) {
 async function handleAddComment(postId, formEl) {
   if (!state.user) {
     openAuthModal("login");
+    return;
+  }
+  if (state.userProfile?.status === "blocked") {
+    showToast("আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে। মন্তব্য করা যাবে না।", "error");
     return;
   }
   const input = formEl.querySelector(".comment-input");
@@ -1207,6 +1375,7 @@ function renderAccountUI() {
     el.guestWelcomeHero.classList.add("hidden");
     el.postComposerCard.classList.remove("hidden");
     el.btnSidebarLogout.classList.remove("hidden");
+    el.btnViewAdmin.classList.toggle("hidden", !isAdminUser());
 
     el.composerAvatar.outerHTML = formatAvatarHtml(
       profile.displayName,
@@ -1220,7 +1389,7 @@ function renderAccountUI() {
         ${formatAvatarHtml(profile.displayName, profile.photoURL, "avatar-md")}
         <div class="account-user-info">
           <p class="account-user-name">${escapeHtml(profile.displayName)}</p>
-          <p class="account-user-meta tabular-nums">${userPostsCount}টি পোস্ট</p>
+          <p class="account-user-meta tabular-nums">${userPostsCount}টি পোস্ট${isAdminUser() ? " · অ্যাডমিন" : ""}</p>
         </div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-sidebar-profile">আমার প্রোফাইল</button>
@@ -1234,9 +1403,10 @@ function renderAccountUI() {
     el.guestWelcomeHero.classList.remove("hidden");
     el.postComposerCard.classList.add("hidden");
     el.btnSidebarLogout.classList.add("hidden");
+    el.btnViewAdmin.classList.add("hidden");
 
     el.sidebarAccountCard.innerHTML = `
-      <h2 class="account-guest-title">আড্ডায় যোগ দিন</h2>
+      <h2 class="account-guest-title">${escapeHtml(state.siteSettings.siteName || "আড্ডা")}-এ যোগ দিন</h2>
       <p class="account-guest-text">ইমেইল বা গুগল দিয়ে লগইন করে পোস্ট, ছবি ও মন্তব্য শেয়ার করুন।</p>
       <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-sidebar-login">অ্যাকাউন্ট খুলুন / লগইন</button>
     `;
@@ -1346,10 +1516,10 @@ function renderPostCardHtml(post) {
         </button>
 
         ${
-          isOwner
+          isOwner || isAdminUser()
             ? `
           <div class="post-menu-wrap">
-            <button type="button" class="post-text-action" data-edit-post="${escapeHtml(post.id)}">সম্পাদনা</button>
+            ${isOwner ? `<button type="button" class="post-text-action" data-edit-post="${escapeHtml(post.id)}">সম্পাদনা</button>` : ""}
             <button type="button" class="post-text-action danger" data-delete-post="${escapeHtml(post.id)}">মুছুন</button>
           </div>
         `
@@ -1446,9 +1616,13 @@ function renderFeed() {
       <div class="surface-card empty-state">
         <h2 class="empty-state-title">পোস্ট লোড করা যায়নি</h2>
         <p class="empty-state-desc">${escapeHtml(getFriendlyFirebaseError(state.postsError))}</p>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-empty-guide">ফায়ারবেস রুলস দেখুন</button>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-empty-retry">আবার চেষ্টা করুন</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-guide">ফায়ারবেস রুলস দেখুন</button>
+        </div>
       </div>
     `;
+    document.getElementById("btn-empty-retry")?.addEventListener("click", retryFirebaseConnection);
     document.getElementById("btn-empty-guide")?.addEventListener("click", () => openModal("guide-modal"));
     return;
   }
@@ -1602,10 +1776,308 @@ function renderSavedView() {
   });
 }
 
+/* =========================================================
+   Admin Panel Functions
+   ========================================================= */
+function syncAdminSettingsForm() {
+  const s = state.siteSettings;
+  el.adminSiteName.value = s.siteName || DEFAULT_SITE_SETTINGS.siteName;
+  el.adminHeroKicker.value = s.heroKicker || "";
+  el.adminHeroTitle.value = s.heroTitle || "";
+  el.adminHeroDesc.value = s.heroDesc || "";
+
+  if (!state.selectedLogoFile && !state.pendingLogoRemoval && isSafeUrl(s.logoUrl)) {
+    el.adminLogoPreviewImg.src = s.logoUrl;
+    el.adminLogoPreviewImg.classList.remove("hidden");
+    el.adminLogoPlaceholder.classList.add("hidden");
+  } else if (state.pendingLogoRemoval || !isSafeUrl(s.logoUrl)) {
+    if (!state.selectedLogoFile) {
+      el.adminLogoPreviewImg.classList.add("hidden");
+      el.adminLogoPlaceholder.classList.remove("hidden");
+    }
+  }
+
+  if (!state.selectedBannerFile && !state.pendingBannerReset) {
+    el.adminBannerPreviewImg.src = isSafeUrl(s.heroBannerUrl)
+      ? s.heroBannerUrl
+      : DEFAULT_BANNER_URL;
+  }
+}
+
+function setAdminTab(tab) {
+  state.adminTab = tab;
+  document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+    const active = btn.dataset.adminTab === tab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  el.adminTabSettings.classList.toggle("hidden", tab !== "settings");
+  el.adminTabUsers.classList.toggle("hidden", tab !== "users");
+  el.adminTabPosts.classList.toggle("hidden", tab !== "posts");
+
+  if (tab === "users") renderAdminUsersTable();
+  if (tab === "posts") renderAdminPostsTable();
+}
+
+function renderAdminKpis() {
+  const totalLikes = state.posts.reduce((sum, p) => sum + Math.max(0, p.likeCount || 0), 0);
+  const blockedCount = state.members.filter((m) => m.status === "blocked").length;
+  el.adminKpiUsers.textContent = String(state.members.length);
+  el.adminKpiPosts.textContent = String(state.posts.length);
+  el.adminKpiLikes.textContent = String(totalLikes);
+  el.adminKpiBlocked.textContent = String(blockedCount);
+}
+
+function renderAdminUsersTable() {
+  const term = state.adminUserSearch.trim().toLowerCase();
+  const list = state.members.filter((m) => {
+    if (!term) return true;
+    const priv = state.privateUsersMap.get(m.uid);
+    const email = (priv?.email || "").toLowerCase();
+    return (
+      (m.displayName || "").toLowerCase().includes(term) ||
+      email.includes(term) ||
+      (m.uid || "").toLowerCase().includes(term)
+    );
+  });
+
+  if (list.length === 0) {
+    el.adminUsersTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">কোনো ইউজার পাওয়া যায়নি।</td></tr>`;
+    return;
+  }
+
+  el.adminUsersTbody.innerHTML = list
+    .map((m) => {
+      const priv = state.privateUsersMap.get(m.uid);
+      const email = priv?.email || "—";
+      const isSelf = state.user && state.user.uid === m.uid;
+      const isBlocked = m.status === "blocked";
+      const postCount = state.posts.filter((p) => p.authorId === m.uid).length;
+      return `
+        <tr>
+          <td>
+            <div class="admin-user-cell">
+              ${formatAvatarHtml(m.displayName, m.photoURL, "avatar-sm")}
+              <div>
+                <span class="admin-user-name">${escapeHtml(m.displayName || "সদস্য")}</span>
+                <span class="muted-small">${isSelf ? "আপনি (অ্যাডমিন)" : escapeHtml(m.uid.slice(0, 8))}</span>
+              </div>
+            </div>
+          </td>
+          <td class="admin-email-cell">${escapeHtml(email)}</td>
+          <td class="tabular-nums">${postCount}</td>
+          <td>${escapeHtml(formatJoinDate(m.createdAt))}</td>
+          <td>
+            <span class="${isBlocked ? "admin-status-blocked" : "admin-status-active"}">
+              ${isBlocked ? "ব্লকড" : "সক্রিয়"}
+            </span>
+          </td>
+          <td>
+            <div class="admin-row-actions">
+              <button type="button" class="btn btn-secondary btn-xs" data-open-profile="${escapeHtml(m.uid)}">দেখুন</button>
+              ${
+                isSelf
+                  ? ""
+                  : `
+                <button type="button" class="btn btn-secondary btn-xs" data-admin-toggle-block="${escapeHtml(m.uid)}">
+                  ${isBlocked ? "আনব্লক" : "ব্লক"}
+                </button>
+                <button type="button" class="btn btn-danger btn-xs" data-admin-delete-user="${escapeHtml(m.uid)}">মুছুন</button>
+              `
+              }
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderAdminPostsTable() {
+  const term = state.adminPostSearch.trim().toLowerCase();
+  const list = state.posts.filter((p) => {
+    if (!term) return true;
+    return (
+      (p.text || "").toLowerCase().includes(term) ||
+      (p.authorName || "").toLowerCase().includes(term) ||
+      (p.category || "").toLowerCase().includes(term)
+    );
+  });
+
+  if (list.length === 0) {
+    el.adminPostsTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">কোনো পোস্ট পাওয়া যায়নি।</td></tr>`;
+    return;
+  }
+
+  el.adminPostsTbody.innerHTML = list
+    .map((p) => {
+      const snippet = p.text ? p.text : p.imageUrl ? "[ছবি পোস্ট]" : "—";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(p.authorName || "সদস্য")}</strong></td>
+          <td><div class="admin-post-snippet">${escapeHtml(snippet)}</div></td>
+          <td>${escapeHtml(p.category || "সাধারণ")}</td>
+          <td class="tabular-nums">${Math.max(0, p.likeCount || 0)} / ${Math.max(0, p.commentCount || 0)}</td>
+          <td>${escapeHtml(formatRelativeTime(p.createdAt))}</td>
+          <td>
+            <div class="admin-row-actions">
+              <button type="button" class="btn btn-danger btn-xs" data-delete-post="${escapeHtml(p.id)}">মুছুন</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderAdminView() {
+  const allowed = isAdminUser();
+  el.adminAccessDenied.classList.toggle("hidden", allowed);
+  el.adminContentWrap.classList.toggle("hidden", !allowed);
+  if (!allowed) return;
+
+  renderAdminKpis();
+  syncAdminSettingsForm();
+  renderAdminUsersTable();
+  renderAdminPostsTable();
+}
+
+async function handleSaveSiteSettings(event) {
+  event.preventDefault();
+  if (!isAdminUser()) return;
+
+  const siteName = el.adminSiteName.value.trim();
+  if (siteName.length < 1) {
+    el.adminSettingsError.textContent = "ওয়েবসাইটের নাম খালি রাখা যাবে না।";
+    el.adminSettingsError.classList.remove("hidden");
+    return;
+  }
+
+  el.adminSettingsError.classList.add("hidden");
+  el.btnAdminSaveSettings.disabled = true;
+  el.btnAdminSaveSettings.textContent = "সংরক্ষণ হচ্ছে...";
+
+  try {
+    let logoUrl = state.pendingLogoRemoval ? "" : state.siteSettings.logoUrl || "";
+    let heroBannerUrl = state.pendingBannerReset
+      ? DEFAULT_BANNER_URL
+      : state.siteSettings.heroBannerUrl || DEFAULT_BANNER_URL;
+
+    if (state.selectedLogoFile) {
+      const logoPath = `branding/logo_${Date.now()}_${sanitizeFileName(state.selectedLogoFile.name)}`;
+      const logoRef = storageRef(storage, logoPath);
+      await uploadBytesResumable(logoRef, state.selectedLogoFile, {
+        contentType: state.selectedLogoFile.type || "image/png",
+      });
+      logoUrl = await getDownloadURL(logoRef);
+    }
+
+    if (state.selectedBannerFile) {
+      const bannerPath = `branding/banner_${Date.now()}_${sanitizeFileName(state.selectedBannerFile.name)}`;
+      const bannerRef = storageRef(storage, bannerPath);
+      await uploadBytesResumable(bannerRef, state.selectedBannerFile, {
+        contentType: state.selectedBannerFile.type || "image/jpeg",
+      });
+      heroBannerUrl = await getDownloadURL(bannerRef);
+    }
+
+    const payload = {
+      siteName: siteName.slice(0, 40),
+      logoUrl,
+      heroKicker: el.adminHeroKicker.value.trim().slice(0, 60),
+      heroTitle: el.adminHeroTitle.value.trim().slice(0, 120),
+      heroDesc: el.adminHeroDesc.value.trim().slice(0, 300),
+      heroBannerUrl,
+      updatedAt: serverTimestamp(),
+      updatedBy: state.user.uid,
+    };
+
+    await setDoc(doc(db, "settings", "site"), payload, { merge: true });
+    state.selectedLogoFile = null;
+    state.selectedBannerFile = null;
+    state.pendingLogoRemoval = false;
+    state.pendingBannerReset = false;
+    el.adminLogoInput.value = "";
+    el.adminBannerInput.value = "";
+
+    applySiteSettings(payload);
+    showToast("ওয়েবসাইটের নাম, লোগো ও সেটিংস আপডেট হয়েছে!", "success");
+  } catch (error) {
+    el.adminSettingsError.textContent = getFriendlyFirebaseError(error);
+    el.adminSettingsError.classList.remove("hidden");
+  } finally {
+    el.btnAdminSaveSettings.disabled = false;
+    el.btnAdminSaveSettings.textContent = "সেটিংস সংরক্ষণ করুন";
+  }
+}
+
+async function handleAdminToggleBlockUser(uid) {
+  if (!isAdminUser()) return;
+  const member = state.members.find((m) => m.uid === uid);
+  if (!member) return;
+  const nextStatus = member.status === "blocked" ? "active" : "blocked";
+  try {
+    await updateDoc(doc(db, "users", uid), {
+      status: nextStatus,
+      updatedAt: serverTimestamp(),
+    });
+    member.status = nextStatus;
+    state.membersMap.set(uid, member);
+    renderAdminView();
+    showToast(
+      nextStatus === "blocked"
+        ? "ইউজারকে ব্লক করা হয়েছে।"
+        : "ইউজারকে আবার সক্রিয় করা হয়েছে।",
+      "success"
+    );
+  } catch (error) {
+    showToast(getFriendlyFirebaseError(error), "error");
+  }
+}
+
+async function handleAdminDeleteUser(uid) {
+  if (!isAdminUser() || uid === state.user?.uid) return;
+  try {
+    // Delete all loaded posts belonging to this user (+ Storage images best-effort)
+    const userPosts = state.posts.filter((p) => p.authorId === uid);
+    for (const post of userPosts) {
+      await deleteDoc(doc(db, "posts", post.id));
+      if (post.imagePath) {
+        deleteObject(storageRef(storage, post.imagePath)).catch(() => {});
+      }
+    }
+
+    await deleteDoc(doc(db, "users", uid));
+    deleteDoc(doc(db, "users_private", uid)).catch(() => {});
+
+    state.members = state.members.filter((m) => m.uid !== uid);
+    state.membersMap.delete(uid);
+    state.privateUsersMap.delete(uid);
+    renderRightMembers();
+    renderStats();
+    renderAdminView();
+    showToast("ইউজারের প্রোফাইল ও পোস্টসমূহ মুছে ফেলা হয়েছে।", "success");
+  } catch (error) {
+    showToast(getFriendlyFirebaseError(error), "error");
+  }
+}
+
+function retryFirebaseConnection() {
+  hideFirebaseNotice();
+  state.postsError = null;
+  state.postsLoaded = false;
+  subscribeToSiteSettings();
+  subscribeToPosts();
+  fetchMembers();
+  if (isAdminUser()) fetchPrivateUsersForAdmin();
+  showToast("ফায়ারবেস কানেকশন আবার চেষ্টা করা হচ্ছে...");
+}
+
 function renderCurrentViewPosts() {
   if (state.view === "feed" || state.view === "popular") renderFeed();
   if (state.view === "profile") renderProfileView();
   if (state.view === "saved") renderSavedView();
+  if (state.view === "admin") renderAdminView();
 }
 
 /* =========================================================
@@ -1652,6 +2124,7 @@ function navigateTo(view, profileUid = null) {
   el.viewMembers.classList.toggle("hidden", view !== "members");
   el.viewProfile.classList.toggle("hidden", view !== "profile");
   el.viewSaved.classList.toggle("hidden", view !== "saved");
+  el.viewAdmin.classList.toggle("hidden", view !== "admin");
 
   document.querySelectorAll("[data-nav]").forEach((node) => {
     const target = node.dataset.nav;
@@ -1665,6 +2138,11 @@ function navigateTo(view, profileUid = null) {
   }
   if (view === "profile") renderProfileView();
   if (view === "saved") renderSavedView();
+  if (view === "admin") {
+    fetchMembers();
+    fetchPrivateUsersForAdmin();
+    renderAdminView();
+  }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1781,6 +2259,29 @@ function bindEvents() {
           .then(() => showToast("রুলস কপি করা হয়েছে!", "success"))
           .catch(() => showToast("কপি করা যায়নি, ম্যানুয়ালি সিলেক্ট করে কপি করুন।", "error"));
       }
+      return;
+    }
+
+    const adminTabBtn = event.target.closest("[data-admin-tab]");
+    if (adminTabBtn) {
+      setAdminTab(adminTabBtn.dataset.adminTab);
+      return;
+    }
+
+    const blockUserBtn = event.target.closest("[data-admin-toggle-block]");
+    if (blockUserBtn) {
+      handleAdminToggleBlockUser(blockUserBtn.dataset.adminToggleBlock);
+      return;
+    }
+
+    const delUserBtn = event.target.closest("[data-admin-delete-user]");
+    if (delUserBtn) {
+      const uid = delUserBtn.dataset.adminDeleteUser;
+      const member = state.members.find((m) => m.uid === uid);
+      openConfirmModal(
+        `"${member?.displayName || "এই ইউজার"}"-এর অ্যাকাউন্ট প্রোফাইল ও সব পোস্ট মুছে ফেলতে চান?`,
+        () => handleAdminDeleteUser(uid)
+      );
       return;
     }
 
@@ -1919,7 +2420,84 @@ function bindEvents() {
   // Guide modal & notice banner
   el.btnOpenGuide.addEventListener("click", () => openModal("guide-modal"));
   el.btnNoticeGuide.addEventListener("click", () => openModal("guide-modal"));
+  el.btnRetryConnection.addEventListener("click", retryFirebaseConnection);
   el.btnDismissNotice.addEventListener("click", hideFirebaseNotice);
+
+  // Admin panel controls
+  el.btnAdminRefresh.addEventListener("click", () => {
+    fetchMembers();
+    fetchPrivateUsersForAdmin();
+    subscribeToPosts();
+    showToast("অ্যাডমিন ডাটা রিফ্রেশ হচ্ছে...");
+  });
+  el.btnAdminLogin.addEventListener("click", () => openAuthModal("login"));
+  el.adminSettingsForm.addEventListener("submit", handleSaveSiteSettings);
+
+  el.adminLogoInput.addEventListener("change", () => {
+    const file = el.adminLogoInput.files?.[0];
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) {
+      el.adminSettingsError.textContent = error;
+      el.adminSettingsError.classList.remove("hidden");
+      return;
+    }
+    state.selectedLogoFile = file;
+    state.pendingLogoRemoval = false;
+    el.adminSettingsError.classList.add("hidden");
+    const reader = new FileReader();
+    reader.onload = () => {
+      el.adminLogoPreviewImg.src = String(reader.result || "");
+      el.adminLogoPreviewImg.classList.remove("hidden");
+      el.adminLogoPlaceholder.classList.add("hidden");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  el.btnAdminRemoveLogo.addEventListener("click", () => {
+    state.selectedLogoFile = null;
+    state.pendingLogoRemoval = true;
+    el.adminLogoInput.value = "";
+    el.adminLogoPreviewImg.src = "";
+    el.adminLogoPreviewImg.classList.add("hidden");
+    el.adminLogoPlaceholder.classList.remove("hidden");
+  });
+
+  el.adminBannerInput.addEventListener("change", () => {
+    const file = el.adminBannerInput.files?.[0];
+    if (!file) return;
+    const error = validateImageFile(file);
+    if (error) {
+      el.adminSettingsError.textContent = error;
+      el.adminSettingsError.classList.remove("hidden");
+      return;
+    }
+    state.selectedBannerFile = file;
+    state.pendingBannerReset = false;
+    el.adminSettingsError.classList.add("hidden");
+    const reader = new FileReader();
+    reader.onload = () => {
+      el.adminBannerPreviewImg.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  el.btnAdminResetBanner.addEventListener("click", () => {
+    state.selectedBannerFile = null;
+    state.pendingBannerReset = true;
+    el.adminBannerInput.value = "";
+    el.adminBannerPreviewImg.src = DEFAULT_BANNER_URL;
+  });
+
+  el.adminUserSearch.addEventListener("input", () => {
+    state.adminUserSearch = el.adminUserSearch.value;
+    renderAdminUsersTable();
+  });
+
+  el.adminPostSearch.addEventListener("input", () => {
+    state.adminPostSearch = el.adminPostSearch.value;
+    renderAdminPostsTable();
+  });
 }
 
 /* =========================================================
@@ -1927,6 +2505,7 @@ function bindEvents() {
    ========================================================= */
 function init() {
   initTheme();
+  applySiteSettings(DEFAULT_SITE_SETTINGS);
   persistSavedPosts();
   bindEvents();
 
@@ -1937,22 +2516,39 @@ function init() {
     if (user) {
       await syncUserProfile(user);
       renderAccountUI();
-      hydrateLikedPostsForUser(user.uid);
+      if (isAdminUser(user)) {
+        fetchPrivateUsersForAdmin();
+      } else {
+        state.privateUsersMap.clear();
+      }
     } else {
       state.userProfile = null;
       state.likedPostIds.clear();
+      state.privateUsersMap.clear();
       renderAccountUI();
+    }
+
+    // Subscribe after auth resolves so rules requiring auth work immediately on sign-in
+    subscribeToSiteSettings();
+    subscribeToPosts();
+    fetchMembers();
+
+    if (user) {
+      hydrateLikedPostsForUser(user.uid);
     }
 
     renderCurrentViewPosts();
   });
 
-  subscribeToPosts();
-  fetchMembers();
-
   // Check initial hash route
   const hash = window.location.hash.replace(/^#/, "");
-  if (hash === "popular" || hash === "members" || hash === "profile" || hash === "saved") {
+  if (
+    hash === "popular" ||
+    hash === "members" ||
+    hash === "profile" ||
+    hash === "saved" ||
+    hash === "admin"
+  ) {
     navigateTo(hash);
   }
 }

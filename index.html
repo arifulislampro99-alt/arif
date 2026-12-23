@@ -29,7 +29,10 @@
     <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
     <header class="topbar" id="topbar">
       <div class="topbar-inner">
-        <a href="#feed" class="brand-wordmark" data-nav="feed">আড্ডা</a>
+        <a href="#feed" class="brand-wordmark" data-nav="feed">
+          <img id="brand-logo-img" class="brand-logo-img hidden" src="" alt="" referrerpolicy="no-referrer" />
+          <span id="brand-name-text">আড্ডা</span>
+        </a>
 
         <nav class="topbar-nav" aria-label="প্রধান নেভিগেশন">
           <a href="#feed" class="nav-link active" data-nav="feed">ফিড</a>
@@ -102,6 +105,13 @@
             <span class="utility-meta tabular-nums" id="saved-count-badge">0</span>
           </button>
 
+          <button type="button" class="utility-btn hidden" id="btn-view-admin" data-nav="admin">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>অ্যাডমিন প্যানেল</span>
+          </button>
+
           <button type="button" class="utility-btn" id="btn-theme-toggle" aria-pressed="false">
             <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -140,7 +150,8 @@
             <p id="firebase-notice-text"></p>
           </div>
           <div class="notice-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-notice-guide">সেটআপ ও রুলস দেখুন</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-connection">আবার চেষ্টা করুন</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-notice-guide">সেটআপ ও রুলস</button>
             <button type="button" class="icon-btn" id="btn-dismiss-notice" aria-label="বার্তা বন্ধ করুন">✕</button>
           </div>
         </div>
@@ -150,9 +161,9 @@
           <!-- Guest Welcome Hero Banner (hidden when signed in) -->
           <div class="surface-card welcome-hero hidden" id="guest-welcome-hero">
             <div class="welcome-copy">
-              <p class="welcome-kicker">বাংলা সোশ্যাল কমিউনিটি</p>
-              <h1 class="welcome-title">নিজের ভাবনা, ছবি ও অভিজ্ঞতা সবার সাথে ভাগ করুন</h1>
-              <p class="welcome-desc">
+              <p class="welcome-kicker" id="hero-kicker">বাংলা সোশ্যাল কমিউনিটি</p>
+              <h1 class="welcome-title" id="hero-title">নিজের ভাবনা, ছবি ও অভিজ্ঞতা সবার সাথে ভাগ করুন</h1>
+              <p class="welcome-desc" id="hero-desc">
                 ইমেইল বা গুগল অ্যাকাউন্ট দিয়ে সহজেই যোগ দিন। পোস্ট লিখুন, ছবি আপলোড করুন, লাইক দিন ও আলোচনায় অংশ নিন।
               </p>
               <div class="welcome-actions">
@@ -170,8 +181,9 @@
             </div>
             <div class="welcome-media">
               <img
+                id="hero-banner-img"
                 src="./src/assets/images/community_welcome_banner_1798021566955.jpg"
-                alt="আড্ডা কমিউনিটির বন্ধুরা একসাথে কফি ও গল্পের মুহূর্ত ভাগ করছেন"
+                alt="কমিউনিটির বন্ধুরা একসাথে কফি ও গল্পের মুহূর্ত ভাগ করছেন"
                 referrerpolicy="no-referrer"
               />
             </div>
@@ -314,6 +326,171 @@
           </div>
           <div class="posts-list" id="saved-posts-list"></div>
         </section>
+
+        <!-- VIEW: Admin Panel (Owner Only) -->
+        <section id="view-admin" class="view-section hidden">
+          <div class="admin-header-row">
+            <div>
+              <h1 class="page-heading">অ্যাডমিন প্যানেল</h1>
+              <p class="page-subheading">ওয়েবসাইটের নাম, লোগো, ব্যানার, ইউজার অ্যাকাউন্ট এবং পোস্ট পরিচালনা করুন।</p>
+            </div>
+            <div class="admin-header-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-refresh">রিফ্রেশ</button>
+              <a
+                class="btn btn-secondary btn-sm"
+                href="https://console.firebase.google.com/project/arif-66735/authentication/users"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Firebase Auth ↗</a>
+            </div>
+          </div>
+
+          <div id="admin-access-denied" class="surface-card empty-state hidden">
+            <h2 class="empty-state-title">অ্যাডমিন অ্যাক্সেস সংরক্ষিত</h2>
+            <p class="empty-state-desc">এই প্যানেলটি শুধুমাত্র সাইটের মালিক অ্যাকাউন্ট (<code>arifulislampro99@gmail.com</code>) দিয়ে লগইন করলে দেখা যাবে।</p>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-admin-login">অ্যাডমিন লগইন</button>
+          </div>
+
+          <div id="admin-content-wrap" class="admin-content-wrap hidden">
+            <!-- Admin KPI Row -->
+            <div class="admin-kpi-grid">
+              <div class="surface-card admin-kpi-card">
+                <span class="admin-kpi-label">মোট ইউজার</span>
+                <span class="admin-kpi-value tabular-nums" id="admin-kpi-users">0</span>
+              </div>
+              <div class="surface-card admin-kpi-card">
+                <span class="admin-kpi-label">মোট পোস্ট</span>
+                <span class="admin-kpi-value tabular-nums" id="admin-kpi-posts">0</span>
+              </div>
+              <div class="surface-card admin-kpi-card">
+                <span class="admin-kpi-label">মোট লাইক</span>
+                <span class="admin-kpi-value tabular-nums" id="admin-kpi-likes">0</span>
+              </div>
+              <div class="surface-card admin-kpi-card">
+                <span class="admin-kpi-label">ব্লকড ইউজার</span>
+                <span class="admin-kpi-value tabular-nums" id="admin-kpi-blocked">0</span>
+              </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="segmented-control admin-tabs" role="tablist" aria-label="অ্যাডমিন মেনু">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-admin-tab="settings">সাইট সেটিংস ও লোগো</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-admin-tab="users">ইউজার ব্যবস্থাপনা</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-admin-tab="posts">পোস্ট মডারেশন</button>
+            </div>
+
+            <!-- Admin Tab: Site Settings & Branding -->
+            <div class="surface-card admin-panel-card" id="admin-tab-settings">
+              <form id="admin-settings-form" class="modal-form">
+                <div class="admin-branding-grid">
+                  <div class="form-group">
+                    <label for="admin-site-name">ওয়েবসাইটের নাম</label>
+                    <input type="text" id="admin-site-name" class="form-input" maxlength="40" required placeholder="যেমন: আড্ডা" />
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-hero-kicker">উপরের ছোট শিরোনাম (Kicker)</label>
+                    <input type="text" id="admin-hero-kicker" class="form-input" maxlength="60" placeholder="যেমন: বাংলা সোশ্যাল কমিউনিটি" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>ওয়েবসাইটের লোগো</label>
+                  <div class="admin-logo-editor">
+                    <div class="admin-logo-preview-box" id="admin-logo-preview-box">
+                      <span id="admin-logo-placeholder">কোনো লোগো নেই</span>
+                      <img id="admin-logo-preview-img" class="hidden" src="" alt="সাইট লোগো প্রিভিউ" referrerpolicy="no-referrer" />
+                    </div>
+                    <div class="admin-media-actions">
+                      <label for="admin-logo-input" class="btn btn-secondary btn-sm">লোগো আপলোড করুন</label>
+                      <input type="file" id="admin-logo-input" accept="image/*" class="sr-only" />
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-remove-logo">লোগো সরান</button>
+                      <p class="muted-small">PNG/SVG/WebP/JPG, সর্বোচ্চ ৫MB। লোগো না থাকলে সাইটের নাম দেখাবে।</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="admin-hero-title">ওয়েলকাম হেডলাইন</label>
+                  <input type="text" id="admin-hero-title" class="form-input" maxlength="120" placeholder="নিজের ভাবনা, ছবি ও অভিজ্ঞতা সবার সাথে ভাগ করুন" />
+                </div>
+
+                <div class="form-group">
+                  <label for="admin-hero-desc">ওয়েলকাম বিবরণ</label>
+                  <textarea id="admin-hero-desc" class="form-input form-textarea" rows="3" maxlength="300"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>হোম ওয়েলকাম ব্যানার ছবি</label>
+                  <div class="admin-banner-editor">
+                    <div class="admin-banner-preview-box">
+                      <img id="admin-banner-preview-img" src="./src/assets/images/community_welcome_banner_1798021566955.jpg" alt="ওয়েলকাম ব্যানার প্রিভিউ" referrerpolicy="no-referrer" />
+                    </div>
+                    <div class="admin-media-actions">
+                      <label for="admin-banner-input" class="btn btn-secondary btn-sm">নতুন ব্যানার আপলোড</label>
+                      <input type="file" id="admin-banner-input" accept="image/*" class="sr-only" />
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-reset-banner">ডিফল্ট ছবিতে ফিরুন</button>
+                      <p class="muted-small">প্রস্তাবিত অনুপাত ১৬:৯, সর্বোচ্চ ৫MB।</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="form-error hidden" id="admin-settings-error" role="alert"></p>
+                <div class="modal-actions">
+                  <button type="submit" class="btn btn-primary" id="btn-admin-save-settings">সেটিংস সংরক্ষণ করুন</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Admin Tab: Users Management -->
+            <div class="surface-card admin-panel-card hidden" id="admin-tab-users">
+              <div class="admin-toolbar">
+                <label for="admin-user-search" class="sr-only">ইউজার খুঁজুন</label>
+                <input type="search" id="admin-user-search" class="search-input" placeholder="নাম, ইমেইল বা UID দিয়ে ইউজার খুঁজুন..." />
+              </div>
+              <p class="admin-info-note">
+                এখান থেকে ইউজারের প্রোফাইল, পোস্ট মুছে ফেলতে এবং অ্যাকাউন্ট ব্লক করতে পারবেন। Firebase Auth থেকে স্থায়ীভাবে ইমেইল লগইন মুছতে চাইলে ডানদিকের <strong>Firebase Auth ↗</strong> বাটন ব্যবহার করুন।
+              </p>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>ইউজার</th>
+                      <th>ইমেইল</th>
+                      <th>পোস্ট</th>
+                      <th>যোগদান</th>
+                      <th>অবস্থা</th>
+                      <th>অ্যাকশন</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Admin Tab: Posts Moderation -->
+            <div class="surface-card admin-panel-card hidden" id="admin-tab-posts">
+              <div class="admin-toolbar">
+                <label for="admin-post-search" class="sr-only">পোস্ট খুঁজুন</label>
+                <input type="search" id="admin-post-search" class="search-input" placeholder="পোস্টের লেখা বা লেখকের নাম খুঁজুন..." />
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>লেখক</th>
+                      <th>পোস্ট</th>
+                      <th>বিষয়</th>
+                      <th>লাইক/মন্তব্য</th>
+                      <th>সময়</th>
+                      <th>অ্যাকশন</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-posts-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- Right Sidebar -->
@@ -353,7 +530,7 @@
           <div class="footer-links">
             <button type="button" class="link-btn footer-link" id="btn-open-guide">ফায়ারবেস রুলস ও সেটআপ</button>
           </div>
-          <p class="footer-copy">© 2026 আড্ডা</p>
+          <p class="footer-copy">© 2026 <span id="footer-site-name">আড্ডা</span></p>
         </footer>
       </aside>
     </div>
@@ -568,7 +745,22 @@
             <pre id="storage-rules-code"><code>rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // পোস্টের ছবি: সবাই দেখতে পারবে, কেবল লগইন করা মালিক আপলোড/মুছতে পারবে (সর্বোচ্চ ৫MB)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'arifulislampro99@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // সাইটের লোগো ও ব্যানার: সবাই দেখতে পারবে, কেবল অ্যাডমিন আপলোড/মুছতে পারবে
+    match /branding/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.size &lt; 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
+    }
+
+    // পোস্টের ছবি: সবাই দেখতে পারবে, কেবল লগইন করা মালিক (বা অ্যাডমিন) মুছতে পারবে (সর্বোচ্চ ৫MB)
     match /posts/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if request.auth != null
@@ -576,10 +768,10 @@ service firebase.storage {
         && request.resource.size &lt; 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if request.auth != null
-        && request.auth.uid == userId;
+        && (request.auth.uid == userId || isAdmin());
     }
 
-    // প্রোফাইল ছবি: সবাই দেখতে পারবে, কেবল মালিক পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫MB)
+    // প্রোফাইল ছবি: সবাই দেখতে পারবে, কেবল মালিক (বা অ্যাডমিন) পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫MB)
     match /avatars/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if request.auth != null
@@ -587,7 +779,7 @@ service firebase.storage {
         && request.resource.size &lt; 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if request.auth != null
-        && request.auth.uid == userId;
+        && (request.auth.uid == userId || isAdmin());
     }
 
     // বাকি সব পথ বন্ধ
@@ -606,32 +798,69 @@ service firebase.storage {
             <pre id="firestore-rules-code"><code>rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'arifulislampro99@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isActiveUser(uid) {
+      return !exists(/databases/$(database)/documents/users/$(uid))
+        || get(/databases/$(database)/documents/users/$(uid)).data.status != 'blocked';
+    }
+
+    // সাইটের নাম, লোগো ও ব্যানার সেটিংস
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // পাবলিক ইউজার প্রোফাইল
     match /users/{userId} {
       allow read: if true;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() &lt;= 60;
-      allow delete: if false;
+        && request.resource.data.displayName.size() &lt;= 60
+        && (!('status' in request.resource.data) || request.resource.data.status == 'active');
+      allow update: if isAdmin() || (
+        request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() &lt;= 60
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'role'])
+      );
+      allow delete: if isAdmin();
     }
 
+    // ব্যক্তিগত তথ্য (ইমেইল) — কেবল মালিক ও অ্যাডমিন দেখতে পারবে
+    match /users_private/{userId} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if isAdmin();
+    }
+
+    // পোস্টসমূহ
     match /posts/{postId} {
       allow read: if true;
       allow create: if request.auth != null
         && request.resource.data.authorId == request.auth.uid
+        && isActiveUser(request.auth.uid)
         && request.resource.data.text is string
         && request.resource.data.text.size() &lt;= 1500
         && (request.resource.data.text.size() > 0 || request.resource.data.imageUrl is string);
-      allow update: if request.auth != null && (
+      allow update: if isAdmin() || (request.auth != null && (
         (resource.data.authorId == request.auth.uid
           && request.resource.data.authorId == resource.data.authorId)
         || request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['likeCount', 'commentCount'])
-      );
-      allow delete: if request.auth != null
-        && resource.data.authorId == request.auth.uid;
+      ));
+      allow delete: if isAdmin() || (request.auth != null
+        && resource.data.authorId == request.auth.uid);
 
       match /likes/{userId} {
         allow read: if true;
@@ -644,12 +873,13 @@ service cloud.firestore {
         allow read: if true;
         allow create: if request.auth != null
           && request.resource.data.authorId == request.auth.uid
+          && isActiveUser(request.auth.uid)
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() &lt;= 600;
-        allow delete: if request.auth != null
+        allow delete: if isAdmin() || (request.auth != null
           && (resource.data.authorId == request.auth.uid
-            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid);
+            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid));
         allow update: if false;
       }
     }

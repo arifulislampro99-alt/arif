@@ -4,7 +4,22 @@ rules_version = '2';
 // Firebase Console -> Storage -> Rules এ কপি-পেস্ট করে Publish করুন।
 service firebase.storage {
   match /b/{bucket}/o {
-    // পোস্টের ছবি: সবাই দেখতে পারবে, কেবল লগইন করা মালিক আপলোড/পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫ মেগাবাইট)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'arifulislampro99@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // সাইটের লোগো ও ব্যানার: সবাই দেখতে পারবে, কেবল অ্যাডমিন আপলোড/পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫ মেগাবাইট)
+    match /branding/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
+    }
+
+    // পোস্টের ছবি: সবাই দেখতে পারবে, কেবল লগইন করা মালিক (বা অ্যাডমিন) মুছতে পারবে (সর্বোচ্চ ৫ মেগাবাইট)
     match /posts/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if request.auth != null
@@ -12,10 +27,10 @@ service firebase.storage {
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if request.auth != null
-        && request.auth.uid == userId;
+        && (request.auth.uid == userId || isAdmin());
     }
 
-    // প্রোফাইল ছবি (অ্যাভাটার): সবাই দেখতে পারবে, কেবল মালিক আপলোড/পরিবর্তন/মুছতে পারবে (সর্বোচ্চ ৫ মেগাবাইট)
+    // প্রোফাইল ছবি (অ্যাভাটার): সবাই দেখতে পারবে, কেবল মালিক (বা অ্যাডমিন) আপলোড/মুছতে পারবে (সর্বোচ্চ ৫ মেগাবাইট)
     match /avatars/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if request.auth != null
@@ -23,7 +38,7 @@ service firebase.storage {
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if request.auth != null
-        && request.auth.uid == userId;
+        && (request.auth.uid == userId || isAdmin());
     }
 
     // বাকি সব পাথে অ্যাক্সেস বন্ধ
